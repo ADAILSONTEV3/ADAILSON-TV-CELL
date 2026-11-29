@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build ADAILSON TECK TV
 
 on:
   workflow_dispatch:
@@ -23,10 +23,18 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Gradle (versão compatível)
+      - name: Set up Gradle 8.10
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.7"
+          gradle-version: "8.10"
+
+      - name: Mudar Nome do App e Pacote
+        run: |
+          # Muda o nome que aparece no celular
+          find . -name "strings.xml" -exec sed -i 's/<string name="app_name">.*<\/string>/<string name="app_name">ADAILSON TECK TV<\/string>/g' {} +
+          
+          # Muda o pacote do app (ApplicationId)
+          find . -name "build.gradle.kts" -exec sed -i 's/applicationId = ".*"/applicationId = "tv.googleadailson.com"/g' {} +
 
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace
@@ -34,7 +42,8 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ADAILSON-TECK-CELL-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: ADAILSON-TECK-TV-APK
+          # Procura o APK em qualquer pasta que ele for gerado
+          path: "**/build/outputs/apk/debug/*.apk"
           if-no-files-found: error
           retention-days: 14
