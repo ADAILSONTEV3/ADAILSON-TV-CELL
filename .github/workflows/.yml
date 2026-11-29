@@ -1,0 +1,56 @@
+name: Build ADAILSON TECK TV
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extrair ZIP e Organizar
+        run: |
+          # Descompacta o ZIP que você subiu
+          unzip -o *.zip
+          rm *.zip
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10"
+
+      - name: Gerar Gradle Wrapper e Mudar Nome
+        run: |
+          # Cria o gradlew que estava faltando no seu ZIP
+          gradle wrapper
+          
+          # Muda o nome e pacote
+          if [ -f "app/build.gradle.kts" ]; then
+            sed -i 's/applicationId = ".*"/applicationId = "tv.googleadailson.com"/g' app/build.gradle.kts
+          fi
+          if [ -f "app/src/main/res/values/strings.xml" ]; then
+            sed -i 's/<string name="app_name">.*<\/string>/<string name="app_name">ADAILSON TECK TV<\/string>/g' app/src/main/res/values/strings.xml
+          fi
+
+      - name: Compilar APK
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ADAILSON-TECK-TV-APK
+          path: "**/build/outputs/apk/debug/*.apk"
+          if-no-files-found: error
